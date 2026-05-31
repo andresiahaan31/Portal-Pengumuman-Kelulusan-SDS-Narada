@@ -16,6 +16,7 @@
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
     <style>
+        /* === FIX BACKGROUND UNTUK iOS & ANDROID === */
         body { 
             font-family: 'Inter', sans-serif;
             color: #f8fafc; 
@@ -23,17 +24,27 @@
             margin: 0;
             padding: 0;
             min-height: 100vh;
-            background-image: url('./assets/background.png'), url('./assets/background.jpg'), url('./assets/background.JPG');
             background-color: #0a0f2d;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2; /* Berada di belakang bg-overlay */
+            background-image: url('./assets/background.png'), url('./assets/background.jpg'), url('./assets/background.JPG');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
-            background-attachment: fixed;
         }
 
         @media (max-width: 768px) {
-            body { background-position: 68% center; }
+            body::before { background-position: 68% center; }
         }
+        /* ========================================= */
         
         .bg-overlay {
             position: fixed;
@@ -109,10 +120,12 @@
                     particleCount: 5, angle: 60, spread: 55, origin: { x: 0 },
                     colors: ['#26ccff', '#a25afd', '#ff5e7e', '#88ff5a', '#fcff42', '#ffa62d', '#ff36ff']
                 });
+   
                 confetti({
                     particleCount: 5, angle: 120, spread: 55, origin: { x: 1 },
                     colors: ['#26ccff', '#a25afd', '#ff5e7e', '#88ff5a', '#fcff42', '#ffa62d', '#ff36ff']
                 });
+              
                 if (Date.now() < end) requestAnimationFrame(frame);
             }());
         }
@@ -436,7 +449,8 @@
             document.getElementById('inputPassAdmin').value = "";
             document.getElementById('modalLoginAdmin').classList.remove('hidden');
         }
-        function closeModalLoginAdmin() { document.getElementById('modalLoginAdmin').classList.add('hidden'); }
+        function closeModalLoginAdmin() { document.getElementById('modalLoginAdmin').classList.add('hidden');
+        }
         
         function handleAdminLogin(e) {
             e.preventDefault();
@@ -487,9 +501,6 @@
             return String(val).trim();
         }
 
-        // ========================================================
-        // 🌟 RENDER KARTU HASIL (LAYOUT BARU: NAMA FULL & UCAPAN BERSIH)
-        // ========================================================
         function renderHasilSiswaCard(s) {
             const resCard = document.getElementById('resultCard');
             const isLulus = s.status && s.status.toUpperCase() === "LULUS";
@@ -497,7 +508,6 @@
             const btnSKLHtml = (isLulus && AKTIFKAN_DOWNLOAD_SKL && s.linkSKL && s.linkSKL.trim() !== "") 
                 ? `<a href="${s.linkSKL}" target="_blank" class="block w-full text-center bg-blue-600 hover:bg-blue-500 text-white font-bold py-3.5 rounded-xl shadow-lg transition-all text-sm mt-6 cursor-pointer">Unduh Surat Keterangan Lulus (SKL)</a>`
                 : "";
-
             resCard.innerHTML = `
                 <div class="card-main rounded-2xl p-6 md:p-8 animate__animated animate__fadeIn border ${isLulus ? 'glow-success' : 'glow-fail'}">
                     
@@ -655,7 +665,8 @@
             document.getElementById('modalSiswa').classList.remove('hidden');
         }
 
-        function closeModalSiswa() { document.getElementById('modalSiswa').classList.add('hidden'); }
+        function closeModalSiswa() { document.getElementById('modalSiswa').classList.add('hidden');
+        }
 
         function simpanSiswaManual(e) {
             e.preventDefault();
@@ -682,7 +693,6 @@
                     inggris: document.getElementById('n_ing').value.trim() || "0"
                 }
             };
-
             const refTarget = key ? db.ref(`siswa/${key}`) : db.ref('siswa').push();
             refTarget.set(payload).then(() => {
                 closeModalSiswa();
@@ -762,12 +772,11 @@
                     
                     let importedCount = 0;
                     const updates = {};
-                    
                     jsonData.forEach((row, index) => {
                         if(row["NIS"] && row["Nama Siswa"]) {
                             const newRef = db.ref('siswa').push();
                             const sData = {
-                                nama: String(row["Nama Siswa"] || "").trim(),
+                                 nama: String(row["Nama Siswa"] || "").trim(),
                                 nis: String(row["NIS"] || "").trim(),
                                 nisn: String(row["NISN"] || "").trim(),
                                 password: String(row["Password Siswa"] || "").trim(),
@@ -792,7 +801,6 @@
                             importedCount++;
                         }
                     });
-                    
                     db.ref('siswa').update(updates).then(() => {
                         document.getElementById('uploadExcel').value = "";
                         loadDaftarSiswaAdmin();
@@ -804,7 +812,6 @@
             };
             reader.readAsArrayBuffer(file);
         });
-
         document.getElementById('btnDownloadTemplate').addEventListener('click', function() {
             const template = [{
                 "Nama Siswa": "Zack Ahmad", 
@@ -831,14 +838,13 @@
             XLSX.utils.book_append_sheet(wb, ws, "Template Siswa");
             XLSX.writeFile(wb, "Template_Impor_Siswa.xlsx");
         });
-
         document.getElementById('btnExport').addEventListener('click', function() {
             db.ref('siswa').once('value').then((snapshot) => {
                 const dataSiswa = snapshot.val();
                 if (!dataSiswa) return showNotification("Database kosong!", "error");
                 const out = [];
                 Object.keys(dataSiswa).forEach(k => {
-                    const s = dataSiswa[k];
+                     const s = dataSiswa[k];
                     out.push({
                         "Nama Siswa": s.nama, 
                         "NIS": s.nis, 
