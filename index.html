@@ -231,6 +231,7 @@
                     </label>
                     <button id="btnExport" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer">Ekspor Excel</button>
                     <button onclick="openModalTambah()" class="bg-orange-500 hover:bg-orange-600 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition sm:ml-auto cursor-pointer">+ Tambah Manual</button>
+                    <button onclick="hapusSemuaSiswa()" class="bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer">Hapus Semua</button>
                 </div>
 
                 <div>
@@ -782,6 +783,18 @@
             }
         }
 
+        // ==========================================
+        // FUNGSI HAPUS SEMUA SISWA
+        // ==========================================
+        function hapusSemuaSiswa() {
+            if(confirm("⚠️ PERINGATAN: Apakah Anda yakin ingin menghapus SEMUA data siswa?\n\nTindakan ini permanen dan tidak dapat dibatalkan!")) {
+                db.ref('siswa').remove().then(() => {
+                    loadDaftarSiswaAdmin();
+                    showNotification("Semua data siswa berhasil dihapus!");
+                });
+            }
+        }
+
         function saveCountdownTimer() {
             const val = document.getElementById('cfgTargetWaktu').value;
             if(!val) return showNotification("Pilih waktu terlebih dahulu!", "error");
@@ -800,7 +813,8 @@
                     const data = new Uint8Array(e.target.result);
                     const workbook = XLSX.read(data, {type: 'array'});
                     const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-                    const jsonData = XLSX.utils.sheet_to_json(firstSheet, {defval: ""});
+                    // Menambahkan raw: false agar XLSX membaca format text (mencegah angka 0 di depan hilang)
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet, {defval: "", raw: false});
                  
                     if(jsonData.length === 0) return showNotification("File Excel kosong!", "error");
                     
@@ -810,7 +824,7 @@
                         if(row["NIS"] && row["Nama Siswa"]) {
                             const newRef = db.ref('siswa').push();
                             const sData = {
-                                 nama: String(row["Nama Siswa"] || "").trim(),
+                                nama: String(row["Nama Siswa"] || "").trim(),
                                 nis: String(row["NIS"] || "").trim(),
                                 nisn: String(row["NISN"] || "").trim(),
                                 password: String(row["Password Siswa"] || "").trim(),
